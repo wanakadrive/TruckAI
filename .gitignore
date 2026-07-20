@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+
+# Virtual Environment
+.venv/
+venv/
+
+# PyTorch
+*.pt
+*.pth
+*.ckpt
+
+# Logs
+logs/
+*.log
+
+# Datasets
+datasets/raw/
+datasets/processed/
+datasets/validation/
+
+# Model Checkpoints
+checkpoints/
+
+# Outputs
+outputs/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# VS Code
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# CARLA recordings
+*.log
+*.rec
+
+# Temporary files
+*.tmp
+*.swp
+
+# CARLA simulator
+carla/

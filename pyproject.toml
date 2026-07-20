@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "truckai"
+version = "0.1.0"
+description = "End-to-end autonomous truck platform using CARLA"
+requires-python = ">=3.12"
+
+[tool.setuptools]
+packages = ["truckai"]
