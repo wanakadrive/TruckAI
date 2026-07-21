@@ -1,0 +1,5 @@
+Metadata-Version: 2.4
+Name: truckai
+Version: 0.1.0
+Summary: End-to-end autonomous truck platform using CARLA
+Requires-Python: >=3.12

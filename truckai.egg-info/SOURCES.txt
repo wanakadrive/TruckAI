@@ -1,0 +1,6 @@
+README.md
+pyproject.toml
+truckai.egg-info/PKG-INFO
+truckai.egg-info/SOURCES.txt
+truckai.egg-info/dependency_links.txt
+truckai.egg-info/top_level.txt
