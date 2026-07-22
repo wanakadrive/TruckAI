@@ -63,8 +63,8 @@ class SensorManager:
 
         blueprint = self.blueprint_library.find(self.RGB_BLUEPRINT)
 
-        blueprint.set_attribute("image_size_x", "1280")
-        blueprint.set_attribute("image_size_y", "720")
+        blueprint.set_attribute("image_size_x", "960")
+        blueprint.set_attribute("image_size_y", "540")
         blueprint.set_attribute("fov", "90")
 
         transform = carla.Transform(
