@@ -67,6 +67,33 @@ class VehicleManager:
 
         return self.ego_truck
 
+    def enable_autopilot(self, traffic_manager=None):
+        """
+        Enable CARLA autopilot.
+        """
+
+        if self.ego_truck is None:
+            raise RuntimeError("Ego truck has not been spawned.")
+
+        if traffic_manager is not None:
+            port = traffic_manager.get_port()
+            self.ego_truck.set_autopilot(True, port)
+        else:
+            self.ego_truck.set_autopilot(True)
+
+        print("[INFO] Autopilot enabled.")
+
+
+    def disable_autopilot(self):
+        """
+        Disable CARLA autopilot.
+        """
+
+        if self.ego_truck is not None:
+            self.ego_truck.set_autopilot(False)
+
+        print("[INFO] Autopilot disabled.")
+
     def destroy_ego_truck(self):
         """
         Destroy the ego truck safely.

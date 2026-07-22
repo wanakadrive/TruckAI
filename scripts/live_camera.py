@@ -4,9 +4,11 @@ import time
 from truckai.simulator.client import CarlaClient
 from truckai.simulator.vehicle import VehicleManager
 from truckai.simulator.sensors import SensorManager
+from truckai.ui.dashboard import Dashboard
 
 
 def main():
+
     simulator = CarlaClient()
     simulator.connect()
 
@@ -14,25 +16,43 @@ def main():
     ego_truck = vehicles.spawn_ego_truck()
 
     sensors = SensorManager(simulator.get_world(), ego_truck)
-    sensors.spawn_center_camera()
+    sensors.spawn_all_rgb_cameras()
+    
+    dashboard = Dashboard()
+    
 
     print("[INFO] Press Q to quit.")
 
     try:
-        while True:
-            frame = sensors.get_latest_rgb_frame()
+        previous_time = time.time()
 
-            if frame is not None:
-                cv2.imshow("TruckAI - Center Camera", frame)
+        while True:
+
+            current_time = time.time()
+
+            fps = 1.0 / max(current_time - previous_time, 1e-6)
+
+            previous_time = current_time
+
+            frames = sensors.get_latest_frames()
+
+            dashboard.update(
+                frames,
+                status={
+                    "speed": 0.0,
+                    "fps": fps,
+                    "recording": False,
+                },
+            )
 
             if cv2.waitKey(1) & 0xFF == ord("q"):
                 break
 
-            time.sleep(0.01)
-
     finally:
+
         sensors.destroy()
         vehicles.destroy_ego_truck()
+        dashboard.close()
         cv2.destroyAllWindows()
 
 

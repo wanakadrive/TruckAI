@@ -36,3 +36,6 @@ class CarlaClient:
             return None
 
         return self.world.get_map().name
+        
+    def get_traffic_manager(self, port=8000):
+        return self.client.get_trafficmanager(port)
