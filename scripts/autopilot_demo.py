@@ -1,6 +1,8 @@
 import cv2
 import time
 
+from truckai.data.recorder import DatasetRecorder
+from truckai.data.observation import Observation
 from truckai.simulator.client import CarlaClient
 from truckai.simulator.vehicle import VehicleManager
 from truckai.simulator.sensors import SensorManager
@@ -19,10 +21,8 @@ def main():
     vehicles = VehicleManager(world)
     ego_truck = vehicles.spawn_ego_truck()
 
-    # Enable autopilot
     vehicles.enable_autopilot(traffic_manager)
 
-    # Drive slightly faster than the speed limit
     traffic_manager.vehicle_percentage_speed_difference(
         ego_truck,
         -10
@@ -32,8 +32,32 @@ def main():
     sensors = SensorManager(world, ego_truck)
     sensors.spawn_all_rgb_cameras()
 
-    # Dashboard
+    print("[INFO] Warming up simulation...")
+
+    # Let CARLA run for 1 second (20 ticks)
+    for _ in range(20):
+        simulator.tick()
+
+    print("[INFO] Waiting for synchronized camera frames...")
+
+    sensor_frame = None
+
+    while sensor_frame is None:
+
+        simulator.tick()
+
+        sensor_frame = sensors.get_synchronized_frames()
+
+    print("[INFO] Cameras synchronized.")
+
     dashboard = Dashboard()
+
+    recorder = DatasetRecorder()
+    recorder.start_episode(
+        metadata={
+            "map": simulator.get_map_name()
+        }
+    )
 
     previous_time = time.time()
 
@@ -43,6 +67,14 @@ def main():
     try:
 
         while True:
+
+            # Advance simulator exactly one tick
+            simulator.tick()
+
+            snapshot = simulator.get_snapshot()
+
+            frame = snapshot.frame
+            timestamp = snapshot.timestamp.elapsed_seconds
 
             current_time = time.time()
 
@@ -57,25 +89,83 @@ def main():
                 velocity.z ** 2
             ) ** 0.5 * 3.6
 
-            frames = sensors.get_latest_frames()
+            sensor_frame = sensors.get_synchronized_frames()
+
+            if sensor_frame is None:
+                continue
+            
+
+
+            transform = ego_truck.get_transform()
+
+            location = transform.location
+            rotation = transform.rotation
+
+            control = ego_truck.get_control()
+
+            observation = Observation(
+
+                frame=frame,
+
+                timestamp=timestamp,
+
+                left_image=sensor_frame.left_rgb,
+
+                center_image=sensor_frame.center_rgb,
+
+                right_image=sensor_frame.right_rgb,
+
+                steering=control.steer,
+
+                throttle=control.throttle,
+
+                brake=control.brake,
+
+                speed=speed,
+
+                x=location.x,
+
+                y=location.y,
+
+                z=location.z,
+
+                roll=rotation.roll,
+
+                pitch=rotation.pitch,
+
+                yaw=rotation.yaw
+
+            )
+
+            recorder.record(observation)
+
+            display_frames = {
+
+                "left_rgb": sensor_frame.left_rgb,
+
+                "center_rgb": sensor_frame.center_rgb,
+
+                "right_rgb": sensor_frame.right_rgb
+
+            }
 
             dashboard.update(
-                frames,
+                display_frames,
                 status={
                     "speed": speed,
                     "fps": fps,
-                    "recording": False,
+                    "recording": recorder.recording,
                 },
             )
 
             if cv2.waitKey(1) & 0xFF == ord("q"):
                 break
 
-            time.sleep(0.001)
-
     finally:
 
         print("[INFO] Cleaning up...")
+
+        recorder.stop()
 
         vehicles.disable_autopilot()
 
@@ -84,6 +174,8 @@ def main():
         vehicles.destroy_ego_truck()
 
         dashboard.close()
+
+        simulator.disable_synchronous_mode()
 
         cv2.destroyAllWindows()
 

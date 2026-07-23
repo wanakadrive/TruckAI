@@ -53,6 +53,7 @@ def main():
         sensors.destroy()
         vehicles.destroy_ego_truck()
         dashboard.close()
+        simulator.disable_synchronous_mode()
         cv2.destroyAllWindows()
 
 

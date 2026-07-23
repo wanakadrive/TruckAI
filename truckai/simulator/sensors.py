@@ -1,5 +1,7 @@
 import carla
 import numpy as np
+import queue
+from truckai.simulator.sensor_frame import SensorFrame
 
 #Camera configuration
 CENTER_CAMERA = {
@@ -44,6 +46,7 @@ class SensorManager:
         self.blueprint_library = world.get_blueprint_library()
 
         self.sensors = {}
+        self.queues = {}
         self.frames = {}
         
     def _rgb_callback(self, name, image):
@@ -57,8 +60,16 @@ class SensorManager:
         # BGRA -> BGR
         array = array[:, :, :3]
 
-        self.frames[name] = array
+        self.queues[name].put({
 
+            "frame": image.frame,
+
+            "timestamp": image.timestamp,
+
+            "image": array
+
+        })
+        
     def spawn_rgb_camera(self, config):
 
         blueprint = self.blueprint_library.find(self.RGB_BLUEPRINT)
@@ -66,6 +77,7 @@ class SensorManager:
         blueprint.set_attribute("image_size_x", "960")
         blueprint.set_attribute("image_size_y", "540")
         blueprint.set_attribute("fov", "90")
+        blueprint.set_attribute("sensor_tick", "0.05")
 
         transform = carla.Transform(
             carla.Location(
@@ -78,7 +90,7 @@ class SensorManager:
                 yaw=config["yaw"]
             )
         )
-
+        self.queues[config["name"]] = queue.Queue()
         camera = self.world.spawn_actor(
             blueprint,
             transform,
@@ -104,8 +116,77 @@ class SensorManager:
         print("[INFO] All RGB cameras attached.")
 
         
-    def get_latest_frames(self):
-        return self.frames
+    def get_synchronized_frames(self):
+        """
+        Returns one synchronized frame from all cameras.
+        """
+
+        while True:
+
+            frames = {}
+
+            # Read one frame from every queue
+            for name, q in self.queues.items():
+
+                try:
+                    frames[name] = q.get(timeout=1.0)
+
+                except queue.Empty:
+                    return None
+
+            frame_numbers = [data["frame"] for data in frames.values()]
+
+            # Already synchronized
+            if len(set(frame_numbers)) == 1:
+
+                return SensorFrame(
+
+                    frame=frame_numbers[0],
+
+                    timestamp=frames["center_rgb"]["timestamp"],
+
+                    left_rgb=frames["left_rgb"]["image"],
+
+                    center_rgb=frames["center_rgb"]["image"],
+
+                    right_rgb=frames["right_rgb"]["image"]
+
+                )
+
+            newest_frame = max(frame_numbers)
+
+            print(
+                f"[WARNING] Camera desync. "
+                f"Resyncing to frame {newest_frame}..."
+            )
+
+            # Catch older cameras up
+            for name in frames:
+
+                while frames[name]["frame"] < newest_frame:
+
+                    try:
+                        frames[name] = self.queues[name].get(timeout=1.0)
+
+                    except queue.Empty:
+                        return None
+
+            # Verify again
+            if len({f["frame"] for f in frames.values()}) == 1:
+
+                return SensorFrame(
+
+                    frame=newest_frame,
+
+                    timestamp=frames["center_rgb"]["timestamp"],
+
+                    left_rgb=frames["left_rgb"]["image"],
+
+                    center_rgb=frames["center_rgb"]["image"],
+
+                    right_rgb=frames["right_rgb"]["image"]
+
+                )
         
 
     def destroy(self):
@@ -115,5 +196,6 @@ class SensorManager:
 
         self.sensors.clear()
         self.frames.clear()
+        self.queues.clear()
 
         print("[INFO] All sensors destroyed.")
