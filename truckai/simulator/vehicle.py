@@ -20,13 +20,20 @@ class VehicleManager:
 
     EGO_TRUCK_BLUEPRINT = "vehicle.carlamotors.european_hgv"
 
-    def __init__(self, world, traffic_manager=None):
+    def __init__(
+        self,
+        world,
+        traffic_manager=None,
+        spawn_manager=None
+    ):
 
         self.world = world
 
         self.blueprint_library = world.get_blueprint_library()
 
         self.traffic_manager = traffic_manager
+
+        self.spawn_manager = spawn_manager
 
         self.ego_truck = None
 
@@ -41,10 +48,39 @@ class VehicleManager:
             self.EGO_TRUCK_BLUEPRINT
         )
 
-        spawn_points = self.world.get_map().get_spawn_points()
+        # --------------------------------------------------
+        # Spawn using SpawnManager (preferred)
+        # --------------------------------------------------
+        if self.spawn_manager is not None:
+    
+            max_attempts = 20
 
-        if not spawn_points:
-            raise RuntimeError("No spawn points found on this map.")
+            for _ in range(max_attempts):
+
+                spawn_point = self.spawn_manager.next_spawn()
+
+                truck = self.world.try_spawn_actor(
+                    blueprint,
+                    spawn_point
+                )
+
+                if truck is not None:
+
+                    self.ego_truck = truck
+
+                    print("[INFO] Ego truck spawned successfully.")
+                    print(f"[INFO] Blueprint: {blueprint.id}")
+
+                    return self.ego_truck
+
+            raise RuntimeError(
+                f"Unable to spawn ego truck after {max_attempts} attempts."
+            )
+
+        # --------------------------------------------------
+        # Fallback (works without SpawnManager)
+        # --------------------------------------------------
+        spawn_points = self.world.get_map().get_spawn_points()
 
         random.shuffle(spawn_points)
 
@@ -56,6 +92,7 @@ class VehicleManager:
             )
 
             if truck is not None:
+
                 self.ego_truck = truck
 
                 print("[INFO] Ego truck spawned successfully.")

@@ -13,6 +13,9 @@ class DatasetRecorder:
 
         self.dataset_root = Path(dataset_root)
         self.dataset_root.mkdir(exist_ok=True)
+        
+        self.manifest_path = self.dataset_root / "manifest.csv"
+        self.metadata = {}
 
         self.recording = False
         self.frame = 0
@@ -55,7 +58,8 @@ class DatasetRecorder:
         self.csv_file = open(
             self.episode_path / "observations.csv",
             "w",
-            newline=""
+            newline="",
+            buffering=1
         )
 
         self.csv_writer = csv.writer(self.csv_file)
@@ -85,6 +89,8 @@ class DatasetRecorder:
 
         self.start_time = perf_counter()
         self.frames_recorded = 0
+        
+        self.metadata = episode_metadata
 
         print(f"[INFO] Recording episode: {self.episode_path.name}")
 
@@ -132,6 +138,46 @@ class DatasetRecorder:
 
 
     from time import perf_counter
+    
+    
+    def update_manifest(self, duration, average_fps):
+
+        file_exists = self.manifest_path.exists()
+
+        with open(
+            self.manifest_path,
+            "a",
+            newline=""
+        ) as f:
+
+            writer = csv.writer(f)
+
+            if not file_exists:
+
+                writer.writerow([
+                    "episode",
+                    "created",
+                    "map",
+                    "weather",
+                    "npc_vehicles",
+                    "pedestrians",
+                    "frames",
+                    "duration_seconds",
+                    "average_fps"
+                ])
+
+            writer.writerow([
+                self.episode_path.name,
+                self.metadata.get("created", ""),
+                self.metadata.get("map", ""),
+                self.metadata.get("weather", ""),
+                self.metadata.get("npc_vehicle_count", 0),
+                self.metadata.get("pedestrian_count", 0),
+                self.frames_recorded,
+                round(duration, 2),
+                round(average_fps, 2)
+            ])
+    
 
     def stop(self):
 
@@ -151,6 +197,11 @@ class DatasetRecorder:
             self.frames_recorded / duration
             if duration > 0
             else 0
+        )
+        
+        self.update_manifest(
+            duration,
+            average_fps
         )
 
         print("\n========== Episode Summary ==========")

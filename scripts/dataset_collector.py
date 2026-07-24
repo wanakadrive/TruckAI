@@ -3,6 +3,7 @@ import time
 
 import carla
 
+from truckai.utils.spawn_manager import SpawnManager
 from truckai.simulator.client import CarlaClient
 from truckai.simulator.vehicle import VehicleManager
 from truckai.simulator.sensors import SensorManager
@@ -83,6 +84,8 @@ def main():
 
 
     world = simulator.get_world()
+    
+    spawn_manager = SpawnManager(world)
 
     print(
         f"\n[INFO] Connected to map: "
@@ -148,7 +151,8 @@ def main():
 
     vehicles = VehicleManager(
         world,
-        traffic_manager
+        traffic_manager,
+        spawn_manager
     )
 
 
