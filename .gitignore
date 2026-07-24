@@ -50,3 +50,6 @@ carla/
 
 # Dataset recordings
 dataset/
+
+#models
+models/
