@@ -18,7 +18,10 @@ def main():
     traffic_manager = simulator.get_traffic_manager()
 
     # Spawn truck
-    vehicles = VehicleManager(world)
+    vehicles = VehicleManager(
+        world,
+        traffic_manager
+    )
     ego_truck = vehicles.spawn_ego_truck()
 
     vehicles.enable_autopilot(traffic_manager)
