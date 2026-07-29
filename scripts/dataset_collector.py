@@ -78,20 +78,50 @@ def main():
     print("        TruckAI Dataset Collector")
     print("=" * 50)
 
-
     simulator = CarlaClient()
     simulator.connect()
 
+    # -----------------------------
+    # Select map
+    # -----------------------------
+
+    maps = [
+        "Town01",
+        "Town02",
+        "Town03",
+        "Town04",
+        "Town05",
+        "Town06",
+        "Town07",
+        "Town10HD",
+    ]
+
+    print("\n========== Maps ==========")
+
+    for i, map_name in enumerate(maps, start=1):
+        print(f"{i}. {map_name}")
+
+    while True:
+
+        choice = input("\nChoice: ").strip()
+
+        if choice.isdigit():
+
+            index = int(choice) - 1
+
+            if 0 <= index < len(maps):
+
+                selected_map = maps[index]
+
+                break
+
+        print("Invalid choice.")
+
+    simulator.load_map(selected_map)
 
     world = simulator.get_world()
-    
+
     spawn_manager = SpawnManager(world)
-
-    print(
-        f"\n[INFO] Connected to map: "
-        f"{simulator.get_map_name()}"
-    )
-
 
     traffic_manager = simulator.get_traffic_manager()
 
@@ -99,6 +129,9 @@ def main():
         traffic_manager
     )
 
+    # -----------------------------
+    # Weather
+    # -----------------------------
 
     weather_name, weather = choose_weather()
 
@@ -108,53 +141,38 @@ def main():
         f"[INFO] Weather set: {weather_name}"
     )
 
+    # -----------------------------
+    # Traffic
+    # -----------------------------
 
     npc_count = get_integer(
         "NPC Vehicles",
         50
     )
 
-
     pedestrians = get_integer(
         "Pedestrians",
         0
     )
 
-
     print("\n========== Configuration ==========")
 
-    print(
-        f"Map          : {simulator.get_map_name()}"
-    )
+    print(f"Map          : {selected_map}")
+    print(f"Weather      : {weather_name}")
+    print(f"NPC Vehicles : {npc_count}")
+    print(f"Pedestrians  : {pedestrians}")
 
-    print(
-        f"Weather      : {weather_name}"
-    )
-
-    print(
-        f"NPC Vehicles : {npc_count}"
-    )
-
-    print(
-        f"Pedestrians  : {pedestrians}"
-    )
-
-    print(
-        "===================================\n"
-    )
-
+    print("===================================\n")
 
     input(
         "Press ENTER to start recording setup..."
     )
-
 
     vehicles = VehicleManager(
         world,
         traffic_manager,
         spawn_manager
     )
-
 
     try:
 

@@ -99,7 +99,7 @@ class DatasetRecorder:
         if not self.recording:
             return
 
-        filename = f"{observation.frame:06d}.jpg"
+        filename = f"{observation.frame:06d}.png"
 
         cv2.imwrite(
             str(self.episode_path / "left" / filename),

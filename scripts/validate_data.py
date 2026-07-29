@@ -44,9 +44,9 @@ def validate_episode(path):
 
     expected = len(rows)
 
-    left_files = list(left.glob("*.jpg"))
-    center_files = list(center.glob("*.jpg"))
-    right_files = list(right.glob("*.jpg"))
+    left_files = list(left.glob("*.png"))
+    center_files = list(center.glob("*.png"))
+    right_files = list(right.glob("*.png"))
 
     if len(left_files) != expected:
         print("  ✗ Left image count mismatch")

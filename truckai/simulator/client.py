@@ -98,3 +98,19 @@ class CarlaClient:
             tm.set_synchronous_mode(True)
 
         return tm
+        
+    def load_map(self, map_name):
+        """
+        Load a CARLA map.
+        """
+
+        print(f"[INFO] Loading map: {map_name}")
+
+        self.client.load_world(map_name)
+
+        self.world = self.client.get_world()
+
+        if self.synchronous:
+            self.enable_synchronous_mode()
+
+        print("[INFO] Map loaded.")
