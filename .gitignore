@@ -53,3 +53,6 @@ dataset/
 
 #models
 models/
+
+#model analysis
+analysis_results/

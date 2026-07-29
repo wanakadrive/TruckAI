@@ -32,7 +32,11 @@ class DatasetRecorder:
 
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
 
-        self.episode_path = self.dataset_root / f"episode_{timestamp}"
+        self.episode_path = (
+            self.dataset_root /
+            experiment_name /
+            f"episode_{timestamp}"
+        )
 
         self.episode_path.mkdir()
 
