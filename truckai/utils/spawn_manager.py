@@ -1,10 +1,36 @@
 import random
 
 
+SPAWN_REGIONS = {
+
+    "Town04": {
+
+        "city": [
+            339,
+        ],
+
+        "highway": [
+            84,
+        ],
+
+    },
+
+    "Town05": {
+
+        "city": [
+            215,
+        ],
+
+        "highway": [
+            235,
+        ],
+
+    },
+
+}
+
+
 class SpawnManager:
-    """
-    Cycles through every spawn point before reshuffling.
-    """
 
     def __init__(self, world):
 
@@ -12,35 +38,67 @@ class SpawnManager:
 
         self.spawn_points = world.get_map().get_spawn_points()
 
-        if not self.spawn_points:
-            raise RuntimeError("No spawn points found.")
+        self.map_name = (
+            world.get_map().name.split("/")[-1]
+        )
 
-        self.indices = list(range(len(self.spawn_points)))
+        self.selected_region = None
 
-        random.shuffle(self.indices)
+    def choose_region(self):
 
-        self.current = 0
+        print("\n========== Spawn Region ==========")
+        print("1. Random")
+        print("2. City")
+        print("3. Highway")
+
+        while True:
+
+            choice = input("\nChoice: ").strip()
+
+            if choice == "1":
+                self.selected_region = "random"
+                return
+
+            if choice == "2":
+                self.selected_region = "city"
+                return
+
+            if choice == "3":
+                self.selected_region = "highway"
+                return
+
+            print("Invalid choice.")
 
     def next_spawn(self):
 
-        if self.current >= len(self.indices):
+        if self.selected_region == "random":
 
-            random.shuffle(self.indices)
+            return random.choice(self.spawn_points)
 
-            self.current = 0
+        regions = SPAWN_REGIONS.get(
+            self.map_name,
+            {}
+        )
 
-            print("[INFO] Spawn list reshuffled.")
+        indices = regions.get(
+            self.selected_region,
+            []
+        )
 
-        spawn = self.spawn_points[
-            self.indices[self.current]
-        ]
+        if not indices:
 
-        self.current += 1
+            print(
+                "[WARNING] Region not defined. Using random spawn."
+            )
 
-        return spawn
+            return random.choice(self.spawn_points)
 
-    def reset(self):
+        index = random.choice(indices)
 
-        random.shuffle(self.indices)
+        print(
+            f"[INFO] Spawning at {self.map_name} "
+            f"{self.selected_region} "
+            f"(spawn {index})"
+        )
 
-        self.current = 0
+        return self.spawn_points[index]

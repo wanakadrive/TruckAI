@@ -117,11 +117,21 @@ def main():
 
         print("Invalid choice.")
 
+    # -----------------------------
+    # Load selected map
+    # -----------------------------
+
     simulator.load_map(selected_map)
 
     world = simulator.get_world()
 
+    # -----------------------------
+    # Choose spawn region
+    # -----------------------------
+
     spawn_manager = SpawnManager(world)
+
+    spawn_manager.choose_region()
 
     traffic_manager = simulator.get_traffic_manager()
 

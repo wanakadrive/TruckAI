@@ -2,7 +2,7 @@ from pathlib import Path
 
 import torch
 from tqdm import tqdm
-
+from truckai.models.e2e_model import TruckAIModel
 
 class Trainer:
 
