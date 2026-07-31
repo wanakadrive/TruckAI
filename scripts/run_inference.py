@@ -84,7 +84,7 @@ def main():
     )
 
     predictor = Predictor(
-        checkpoint_path="checkpoints/V_02.pth"
+        checkpoint_path="checkpoints/V_03.pth"
     )
 
     vehicles = VehicleManager(
@@ -105,16 +105,7 @@ def main():
 
         ego_truck = vehicles.spawn_ego_truck()
 
-        print("[INFO] Enabling autopilot...")
-
-        vehicles.enable_autopilot(
-            traffic_manager
-        )
-
-        traffic_manager.vehicle_percentage_speed_difference(
-            ego_truck,
-            -5
-        )
+        print("[INFO] Manual AI control enabled.")
 
         sensors = SensorManager(
             world,
@@ -179,7 +170,19 @@ def main():
             if throttle > brake:
                 brake = 0.0
             else:
-                throttle = 0.0            
+                throttle = 0.0        
+                
+            control = carla.VehicleControl()
+
+            control.steer = steering
+            control.throttle = throttle
+            control.brake = brake
+
+            control.hand_brake = False
+            control.reverse = False
+            control.manual_gear_shift = False
+
+            ego_truck.apply_control(control)    
             
             now = time.time()
 
