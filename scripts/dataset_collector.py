@@ -205,22 +205,9 @@ def main():
         )
 
 
-        speed_limit = ego_truck.get_speed_limit()
-
-        if speed_limit <= 50:
-            target_speed = 35.0
-        else:
-            target_speed = 55.0
-
-        percentage = 100 * (1 - target_speed / speed_limit)
-
         traffic_manager.vehicle_percentage_speed_difference(
             ego_truck,
-           percentage
-        )
-
-        print(
-          f"[INFO] Speed limited to approximately {target_speed:.0f} km/h"
+            40
         )
 
 

@@ -21,38 +21,29 @@ class DrivingLoss(nn.Module):
     def forward(self, predictions, targets):
 
         steering_loss = self.mse(
-            predictions["steering"],
+            predictions[:, 0],
             targets["steering"]
         )
 
         throttle_loss = self.mse(
-            predictions["throttle"],
+            predictions[:, 1],
             targets["throttle"]
         )
 
         brake_loss = self.mse(
-            predictions["brake"],
+            predictions[:, 2],
             targets["brake"]
         )
 
         total_loss = (
-
             self.steering_weight * steering_loss +
-
             self.throttle_weight * throttle_loss +
-
             self.brake_weight * brake_loss
-
         )
 
         return {
-
             "total": total_loss,
-
             "steering": steering_loss,
-
             "throttle": throttle_loss,
-
-            "brake": brake_loss
-
-        }
+            "brake": brake_loss,
+      }
