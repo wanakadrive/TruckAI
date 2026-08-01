@@ -56,6 +56,94 @@ def choose_map():
 
         print("Invalid choice.")
 
+def choose_weather(world):
+
+    weather_options = {
+
+        "1": (
+            "Clear Noon",
+            carla.WeatherParameters.ClearNoon
+        ),
+
+        "2": (
+            "Cloudy Noon",
+            carla.WeatherParameters.CloudyNoon
+        ),
+
+        "3": (
+            "Wet Noon",
+            carla.WeatherParameters.WetNoon
+        ),
+
+        "4": (
+            "Wet Cloudy Noon",
+            carla.WeatherParameters.WetCloudyNoon
+        ),
+
+        "5": (
+            "Soft Rain Noon",
+            carla.WeatherParameters.SoftRainNoon
+        ),
+
+        "6": (
+            "Mid Rain Noon",
+            carla.WeatherParameters.MidRainyNoon
+        ),
+
+        "7": (
+            "Hard Rain Noon",
+            carla.WeatherParameters.HardRainNoon
+        ),
+
+        "8": (
+            "Clear Sunset",
+            carla.WeatherParameters.ClearSunset
+        ),
+
+        "9": (
+            "Cloudy Sunset",
+            carla.WeatherParameters.CloudySunset
+        ),
+
+        "10": (
+            "Wet Sunset",
+            carla.WeatherParameters.WetSunset
+        ),
+
+        "11": (
+            "Soft Rain Sunset",
+            carla.WeatherParameters.SoftRainSunset
+        ),
+
+        "12": (
+            "Hard Rain Sunset",
+            carla.WeatherParameters.HardRainSunset
+        ),
+
+    }
+
+    print("\n========== Weather ==========")
+
+    for key, (name, _) in weather_options.items():
+
+        print(f"{key}. {name}")
+
+    while True:
+
+        choice = input("\nChoice: ").strip()
+
+        if choice in weather_options:
+
+            name, weather = weather_options[choice]
+
+            world.set_weather(weather)
+
+            print(f"[INFO] Weather set to {name}")
+
+            return
+
+        print("Invalid choice.")
+
 
 def main():
 
@@ -72,6 +160,8 @@ def main():
     simulator.load_map(selected_map)
 
     world = simulator.get_world()
+    
+    choose_weather(world)
 
     spawn_manager = SpawnManager(world)
 
