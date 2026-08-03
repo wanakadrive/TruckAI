@@ -1,3 +1,4 @@
+import torch
 from pathlib import Path
 import csv
 
@@ -5,6 +6,7 @@ from PIL import Image
 
 from torch.utils.data import Dataset
 
+SEQUENCE_LENGTH = 5
 
 class TruckDataset(Dataset):
     """
@@ -17,13 +19,13 @@ class TruckDataset(Dataset):
 
         self.transform = transform
 
-        self.samples = []
+        self.sequences = []
 
         self._build_index()
 
     def _build_index(self):
         """
-        Build one master index containing every observation.
+        Build temporal sequences from every episode.
         """
 
         episodes = sorted(
@@ -37,6 +39,8 @@ class TruckDataset(Dataset):
             if not csv_file.exists():
                 continue
 
+            episode_samples = []
+
             with open(csv_file, newline="") as f:
 
                 reader = csv.DictReader(f)
@@ -45,69 +49,97 @@ class TruckDataset(Dataset):
 
                     row["episode_path"] = episode
 
-                    self.samples.append(row)
+                    episode_samples.append(row)
+
+            if len(episode_samples) < SEQUENCE_LENGTH:
+                continue
+
+            for i in range(
+                SEQUENCE_LENGTH - 1,
+                len(episode_samples)
+            ):
+
+                sequence = episode_samples[
+                    i - SEQUENCE_LENGTH + 1 : i + 1
+                ]
+
+                self.sequences.append(sequence)
 
         print(
-            f"[INFO] Loaded {len(self.samples)} observations "
+
+            f"[INFO] Loaded {len(self.sequences)} temporal sequences "
+
             f"from {len(episodes)} episodes."
+
         )
 
     def __len__(self):
 
-        return len(self.samples)
+         return len(self.sequences)
 
     def __getitem__(self, index):
 
-        sample = self.samples[index]
+        sequence = self.sequences[index]
 
-        episode = sample["episode_path"]
+        left_sequence = []
+        center_sequence = []
+        right_sequence = []
+        speed_sequence = []
 
-        left = Image.open(
-            episode / "left" / sample["left_image"]
-        ).convert("RGB")
+        for sample in sequence:
 
-        center = Image.open(
-            episode / "center" / sample["center_image"]
-        ).convert("RGB")
+            episode = sample["episode_path"]
 
-        right = Image.open(
-            episode / "right" / sample["right_image"]
-        ).convert("RGB")
+            left = Image.open(
+                episode / "left" / sample["left_image"]
+            ).convert("RGB")
 
-        if self.transform is not None:
+            center = Image.open(
+                episode / "center" / sample["center_image"]
+            ).convert("RGB")
 
-            left = self.transform(left)
-            center = self.transform(center)
-            right = self.transform(right)
+            right = Image.open(
+                episode / "right" / sample["right_image"]
+            ).convert("RGB")
+
+            if self.transform is not None:
+
+                left = self.transform(left)
+                center = self.transform(center)
+                right = self.transform(right)
+
+            left_sequence.append(left)
+            center_sequence.append(center)
+            right_sequence.append(right)
+
+            speed_sequence.append(
+                float(sample["speed"])
+            )
+
+    
+        target = sequence[-1]
 
         return {
 
-            "left": left,
-            "center": center,
-            "right": right,
+            "left": torch.stack(left_sequence),
 
-            "frame": int(sample["frame"]),
+            "center": torch.stack(center_sequence),
 
-            "timestamp": float(sample["timestamp"]),
+            "right": torch.stack(right_sequence),
 
-            "steering": float(sample["steering"]),
-
-            "throttle": float(sample["throttle"]),
-
-            "brake": float(sample["brake"]),
-
-            "speed": float(sample["speed"]),
-
-            "position": (
-                float(sample["x"]),
-                float(sample["y"]),
-                float(sample["z"])
+            "speed": torch.tensor(
+                speed_sequence,
+                dtype=torch.float32
             ),
 
-            "rotation": (
-                float(sample["roll"]),
-                float(sample["pitch"]),
-                float(sample["yaw"])
-            )
+            "steering": float(target["steering"]),
+    
+            "throttle": float(target["throttle"]),
+    
+            "brake": float(target["brake"]),
+    
+            "frame": int(target["frame"]),
+    
+            "timestamp": float(target["timestamp"])
 
         }

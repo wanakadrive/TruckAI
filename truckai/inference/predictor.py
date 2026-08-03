@@ -1,3 +1,4 @@
+from collections import deque
 import torch
 
 from truckai.models.e2e_model import TruckAIModel
@@ -41,6 +42,11 @@ class Predictor:
             self.device
         )
 
+        self.left_history = deque(maxlen=5)
+        self.center_history = deque(maxlen=5)
+        self.right_history = deque(maxlen=5)
+        self.speed_history = deque(maxlen=5)
+
         print("[INFO] Model loaded.")
 
     @torch.no_grad()
@@ -53,16 +59,37 @@ class Predictor:
     ):
 
         left = self.preprocess(left)
-
         center = self.preprocess(center)
-
         right = self.preprocess(right)
 
+        self.left_history.append(left)
+        self.center_history.append(center)
+        self.right_history.append(right)
+        self.speed_history.append(speed)
+
+        if len(self.left_history) < 5:
+            return 0.0, 0.0, 1.0
+
+        left = torch.stack(
+            list(self.left_history),
+            dim=0
+        ).unsqueeze(0)
+
+        center = torch.stack(
+            list(self.center_history),
+            dim=0
+        ).unsqueeze(0)
+
+        right = torch.stack(
+            list(self.right_history),
+            dim=0
+        ).unsqueeze(0)
+
         speed = torch.tensor(
-            [speed],
+            list(self.speed_history),
             dtype=torch.float32,
             device=self.device
-        )
+        ).unsqueeze(0)
 
         outputs = self.model(
 

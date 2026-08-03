@@ -46,16 +46,20 @@ def create_dataloaders(
         train_dataset,
         batch_size=batch_size,
         shuffle=shuffle,
-        num_workers=num_workers,
+        num_workers=8,
         pin_memory=True,
+        persistent_workers=True,
+        prefetch_factor=4,
     )
 
     validation_loader = DataLoader(
         validation_dataset,
         batch_size=batch_size,
         shuffle=False,
-        num_workers=num_workers,
+        num_workers=8,
         pin_memory=True,
+        persistent_workers=True,
+        prefetch_factor=4,
     )
 
     return train_loader, validation_loader

@@ -16,7 +16,7 @@ def main():
 
     train_loader, validation_loader = create_dataloaders(
         dataset_root="dataset",
-        batch_size=16,
+        batch_size=8,
     )
 
     model = TruckAIModel()
@@ -38,7 +38,7 @@ def main():
     )
 
     trainer.train(
-        epochs=10
+        epochs=20
     )
 
 
