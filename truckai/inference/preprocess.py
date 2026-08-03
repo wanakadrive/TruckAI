@@ -30,6 +30,4 @@ class ImagePreprocessor:
 
         image = self.transform(image)
 
-        image = image.unsqueeze(0)
-
         return image.to(self.device)

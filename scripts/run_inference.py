@@ -174,7 +174,7 @@ def main():
     )
 
     predictor = Predictor(
-        checkpoint_path="checkpoints/V_04.pth"
+        checkpoint_path="checkpoints/V_05.pth"
     )
 
     vehicles = VehicleManager(
