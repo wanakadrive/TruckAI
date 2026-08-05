@@ -25,7 +25,7 @@ def main():
 
     optimizer = torch.optim.Adam(
         model.parameters(),
-        lr=1e-4,
+        lr=5e-5,
     )
 
     trainer = Trainer(
