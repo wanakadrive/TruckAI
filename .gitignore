@@ -51,8 +51,8 @@ carla/
 # Dataset recordings
 dataset/
 
-#models
-models/
+#past versions
+versions/
 
 #model analysis
 analysis_results/
