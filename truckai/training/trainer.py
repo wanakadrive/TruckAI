@@ -26,6 +26,10 @@ class Trainer:
         self.optimizer = optimizer
 
         self.device = device
+        self.scaler = torch.amp.GradScaler(
+            "cuda",
+            enabled=(self.device.type == "cuda")
+        )
 
         self.checkpoint_dir = Path(checkpoint_dir)
         self.checkpoint_dir.mkdir(exist_ok=True)
@@ -62,23 +66,34 @@ class Trainer:
 
             }
 
-            predictions = self.model(
-                left,
-                center,
-                right,
-                speed,
+            with torch.amp.autocast(
+                "cuda",
+                enabled=(self.device.type == "cuda")
+            ):
+
+                predictions = self.model(
+                    left,
+                    center,
+                    right,
+                    speed,
+                )
+
+                losses = self.criterion(
+                    predictions,
+                    targets,
+                )
+
+            self.optimizer.zero_grad(set_to_none=True)
+
+            self.scaler.scale(
+                losses["total"]
+            ).backward()
+
+            self.scaler.step(
+                self.optimizer
             )
 
-            losses = self.criterion(
-                predictions,
-                targets,
-            )
-
-            self.optimizer.zero_grad()
-
-            losses["total"].backward()
-
-            self.optimizer.step()
+            self.scaler.update()
 
             running_loss += losses["total"].item()
 
@@ -113,17 +128,22 @@ class Trainer:
 
             }
 
-            predictions = self.model(
-                left,
-                center,
-                right,
-                speed,
-            )
+            with torch.amp.autocast(
+                "cuda",
+                enabled=(self.device.type == "cuda")
+            ):
 
-            losses = self.criterion(
-                predictions,
-                targets,
-            )
+                predictions = self.model(
+                    left,
+                    center,
+                    right,
+                    speed,
+                )
+
+                losses = self.criterion(
+                    predictions,
+                    targets,
+                )
 
             running_loss += losses["total"].item()
 
