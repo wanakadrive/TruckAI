@@ -9,15 +9,15 @@ class TruckAIModel(nn.Module):
 
         super().__init__()
 
-        backbone = models.convnext_tiny(
-            weights=models.ConvNeXt_Tiny_Weights.DEFAULT
+        backbone = models.mobilenet_v3_large(
+            weights=models.MobileNet_V3_Large_Weights.DEFAULT
         )
 
         self.encoder = backbone.features
 
         self.pool = nn.AdaptiveAvgPool2d((1, 1))
 
-        feature_size = 768
+        feature_size = 960
         
         self.sequence_feature_size = feature_size * 3 + 1
 

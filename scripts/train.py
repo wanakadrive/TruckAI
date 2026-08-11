@@ -16,7 +16,7 @@ def main():
 
     train_loader, validation_loader = create_dataloaders(
         dataset_root="dataset",
-        batch_size=6,
+        batch_size=16,
     )
 
     model = TruckAIModel()
