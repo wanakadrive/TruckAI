@@ -4,7 +4,4 @@ An end-to-end autonomous trucking platform trained in CARLA and deployed on a sc
 
 ## Current Stage
 
-Environment setup complete.
-
-Next milestone:
-- Connect to CARLA
+This environment has been ended; It served its purpose as a platform to learn about ML and AI and as a comparison basis for the next research environment.
